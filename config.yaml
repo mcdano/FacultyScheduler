@@ -1,0 +1,57 @@
+# Faculty Substitute-Duty Schedule -- roster configuration
+#
+# This file is what changes year to year; the code in *_generic.py should not
+# need to change alongside it. It does NOT cover the school's bell-schedule
+# structure (the day/period rotation, section counts) -- that's assumed
+# stable and still lives in solver_core.py. If the bell schedule itself ever
+# changes, that's a code change, not a config change.
+
+# Teachers who never perform substitute duty at all (excluded from every
+# coverage/sub-period requirement). Matched case-insensitively against the
+# TeacherID column.
+excluded_teachers:
+  - ZZ
+  - U
+  - X
+
+# "Pooled substitute" teachers (e.g. SC): instead of the standard requirement
+# (exactly one full substitute period -- 2 sections -- per 7-day cycle), each
+# of these has a per-semester CAP on total substitute sections, and:
+#   - is NOT required to hit any fixed number -- the solver just uses as much
+#     of the cap as helps close coverage gaps (maximized up to the cap);
+#   - is exempt from the free-day section-6 lunch fragmentation penalty
+#     (their prep is scheduled independently of that choice);
+#   - is NOT exempt from the split-Period-3-class penalty (splitting their
+#     own class is still disruptive, same as any other teacher);
+#   - never receives a section-8.2 "extra assignment" (that mechanism is
+#     scoped to teachers with a standard requirement).
+# Add more entries here for a future year with more than one such teacher --
+# the engine loops over this list rather than hardcoding a single name.
+pooled_substitutes:
+  - id: SC
+    cap:
+      S1: 18
+      S2: 10
+
+# Cafeteria capacity: the most students allowed to land in any single lunch
+# section (5, 6, or 7) on any one day, in either semester. This is a hard
+# limit -- the solver will refuse to produce a schedule that puts more
+# students than this in one lunch wave. Change this if the cafeteria's real
+# seating capacity changes. Set to -1 to disable this cap entirely.
+#
+# Side effect: hitting a real cap here can require splitting a teacher's
+# Period-3 class into two separate sittings (see R11/R13 in
+# Scheduling_Rules.md) more than once per cycle. So whenever this is set to
+# a real number, a teacher may be split up to 2 times per cycle instead of
+# the normal 1 -- still optimized toward 1 whenever the cap allows it. Set
+# this to -1 and that ceiling drops back to a flat 1 for everyone.
+max_lunch_section_size: 160
+
+# Maps the logical fields the engine needs to whatever column headers this
+# year's workbook actually uses. Only change the right-hand values if a
+# future workbook renames a column; the left-hand keys are fixed.
+workbook_columns:
+  teacher_id: "TeacherID"
+  time: "Period"
+  qtr: "Semester"
+  size: "Size"
